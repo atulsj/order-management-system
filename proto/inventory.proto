@@ -1,0 +1,23 @@
+syntax = "proto3";
+package inventory.v1;
+
+option go_package = "github.com/atulsj/order-management-system/gen/inventorypb";
+
+service InventoryService {
+  rpc ReserveStock(ReserveStockRequest) returns (ReserveStockResponse);
+  rpc ReleaseStock(ReleaseStockRequest) returns (ReleaseStockResponse);
+}
+
+message Item {
+  int64 product_id = 1;
+  int32 quantity = 2;
+}
+message ReserveStockRequest {
+  string order_id = 1;
+  repeated Item items = 2;
+}
+message ReserveStockResponse {}
+message ReleaseStockRequest {
+  string order_id = 1;
+}
+message ReleaseStockResponse {}

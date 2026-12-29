@@ -9,8 +9,8 @@ services:
       POSTGRES_DB: oms
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
-      - ./db/002_reservations.sql:/docker-entrypoint-initdb.d/02-reservations.sql:ro
+      - ./db/001-init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
+      - ./db/002_reservations.sql:/docker-entrypoint-initdb.d/002-reservations.sql:ro
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "oms"]
       interval: 3s
