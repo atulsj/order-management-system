@@ -1,0 +1,32 @@
+name: oms
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: oms
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing}
+      POSTGRES_DB: oms
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./db/002_reservations.sql:/docker-entrypoint-initdb.d/02-reservations.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "oms"]
+      interval: 3s
+      retries: 20   # failures in a row before "unhealthy"
+
+  inventory:
+    build:
+      context: .
+      dockerfile: services/inventory/Dockerfile
+    environment:
+      DATABASE_URL: postgres://oms:${POSTGRES_PASSWORD:?missing}@postgres:5432/oms
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
