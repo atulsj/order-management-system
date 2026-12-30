@@ -40,7 +40,8 @@ func main() {
 	})
 	http.HandleFunc("POST /v1/orders", createOrder)
 	http.HandleFunc("GET /v1/orders/{id}", getOrder)
-
+	http.HandleFunc("POST /v1/orders/{id}/cancel", cancelOrder)
+	go recoverPending()
 	log.Println("order listening on :8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }
