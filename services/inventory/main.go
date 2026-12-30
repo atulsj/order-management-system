@@ -30,7 +30,7 @@ func main() {
 	http.HandleFunc("GET /v1/products", listProducts)
 	http.HandleFunc("GET /v1/products/{id}", getProduct)
         http.HandleFunc("POST /v1/products/{id}/stock", adjustStock)
-	
+	http.HandleFunc("PATCH /v1/products/{id}", updateProduct)
         startGRPC()
 
 	log.Println("inventory listening on :8080")
