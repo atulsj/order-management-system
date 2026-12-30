@@ -12,6 +12,7 @@ services:
       - ./db/001-init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
       - ./db/002_reservations.sql:/docker-entrypoint-initdb.d/002-reservations.sql:ro
       - ./db/003_orders.sql:/docker-entrypoint-initdb.d/003_orders.sql:ro
+      - ./db/004_outbox.sql:/docker-entrypoint-initdb.d/004_outbox.sql:ro
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "oms"]
       interval: 3s
@@ -23,8 +24,6 @@ services:
       dockerfile: services/inventory/Dockerfile
     environment:
       DATABASE_URL: postgres://oms:${POSTGRES_PASSWORD:?missing}@postgres:5432/oms  # postgres://[user]:[password]@[host]:[port]/[database_name]
-    ports:
-      - "127.0.0.1:8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
@@ -35,14 +34,46 @@ services:
       dockerfile: services/order/Dockerfile
     environment:
       DATABASE_URL: postgres://oms:${POSTGRES_PASSWORD:?missing}@postgres:5432/oms
-      INVENTORY_ADDR: inventory:9090
-    ports:
-      - "127.0.0.1:8081:8080"
+      INVENTORY_ADDR: inventory:9090      
+      RABBITMQ_URL: amqp://oms:${RABBITMQ_PASSWORD:?missing}@rabbitmq:5672/    
     depends_on:
       postgres:
         condition: service_healthy
       inventory:
         condition: service_started
 
+  rabbitmq:
+    image: rabbitmq:4-management
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: oms
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?missing}
+    volumes:
+      - rabbitdata:/var/lib/rabbitmq
+
+  notification:
+    build:
+      context: .
+      dockerfile: services/notification/Dockerfile
+    environment:
+      DATABASE_URL: postgres://oms:${POSTGRES_PASSWORD:?missing}@postgres:5432/oms
+      RABBITMQ_URL: amqp://oms:${RABBITMQ_PASSWORD:?missing}@rabbitmq:5672/
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+
+  envoy:
+    image: envoyproxy/envoy:v1.34-latest
+    volumes:
+      - ./envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - inventory
+      - order
+
 volumes:
   pgdata:
+  rabbitdata:
