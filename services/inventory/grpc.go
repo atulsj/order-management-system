@@ -74,3 +74,29 @@ func startGRPC() {
 	reflection.Register(s) // lets grpcurl discover the methods
 	go func() { log.Fatal(s.Serve(lis)) }()
 }
+
+func (grpcServer) GetProducts(ctx context.Context, req *pb.GetProductsRequest) (*pb.GetProductsResponse, error) {
+	ids := req.GetProductIds()
+	if len(ids) == 0 || len(ids) > 100 {
+		return nil, status.Error(codes.InvalidArgument, "send 1 to 100 ids")
+	}
+	rows, err := db.Query(ctx, `SELECT id, name, price_minor, available
+		FROM inventory.products WHERE id = ANY($1)`, ids)
+	if err != nil {
+		return nil, toStatus(err)
+	}
+	defer rows.Close()
+
+	res := &pb.GetProductsResponse{}
+	for rows.Next() {
+		p := &pb.ProductInfo{}
+		if err := rows.Scan(&p.Id, &p.Name, &p.PriceMinor, &p.Available); err != nil {
+			return nil, toStatus(err)
+		}
+		res.Products = append(res.Products, p)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, toStatus(err)
+	}
+	return res, nil
+}

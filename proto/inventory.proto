@@ -6,6 +6,7 @@ option go_package = "github.com/atulsj/order-management-system/gen/inventorypb";
 service InventoryService {
   rpc ReserveStock(ReserveStockRequest) returns (ReserveStockResponse);
   rpc ReleaseStock(ReleaseStockRequest) returns (ReleaseStockResponse);
+  rpc GetProducts(GetProductsRequest) returns (GetProductsResponse);
 }
 
 message Item {
@@ -21,3 +22,17 @@ message ReleaseStockRequest {
   string order_id = 1;
 }
 message ReleaseStockResponse {}
+
+
+message GetProductsRequest {
+  repeated int64 product_ids = 1;
+}
+message ProductInfo {
+  int64 id = 1;
+  string name = 2;
+  int64 price_minor = 3;
+  int32 available = 4;
+}
+message GetProductsResponse {
+  repeated ProductInfo products = 1;
+}
