@@ -1,0 +1,22 @@
+syntax = "proto3";
+package payment.v1;
+option go_package = "github.com/atulsj/order-management-system/gen/paymentpb";
+
+service PaymentService {
+  rpc Charge(ChargeRequest) returns (Payment);
+  rpc Refund(PaymentRequest) returns (Payment);
+  rpc GetPayment(PaymentRequest) returns (Payment);
+}
+
+message ChargeRequest {
+  string order_id = 1;
+  int64 amount_minor = 2;
+}
+message PaymentRequest {
+  string order_id = 1;
+}
+message Payment {
+  string order_id = 1;
+  int64 amount_minor = 2;
+  string status = 3;
+}

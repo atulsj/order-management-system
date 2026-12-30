@@ -30,6 +30,7 @@ func main() {
 		log.Fatal(err)
 	}
 	inventory = pb.NewInventoryServiceClient(conn)
+	initPayments()
 
 	http.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		if err := db.Ping(r.Context()); err != nil {
@@ -38,6 +39,7 @@ func main() {
 		}
 		w.Write([]byte("ok"))
 	})
+
 	http.HandleFunc("POST /v1/orders", createOrder)
 	http.HandleFunc("GET /v1/orders/{id}", getOrder)
 	http.HandleFunc("POST /v1/orders/{id}/cancel", cancelOrder)

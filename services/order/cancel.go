@@ -13,8 +13,6 @@ import (
 	pb "github.com/atulsj/order-management-system/gen/inventorypb"
 )
 
-// Mock refund: always succeeds.
-func refund(ctx context.Context, ref string, amount int64) error { return nil }
 
 func cancelOrder(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)

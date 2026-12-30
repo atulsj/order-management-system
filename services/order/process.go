@@ -11,8 +11,6 @@ import (
 	pb "github.com/atulsj/order-management-system/gen/inventorypb"
 )
 
-// Mock payment: always succeeds.
-func charge(ctx context.Context, ref string, amount int64) error { return nil }
 
 func processOrder(ctx context.Context, id int64) error {
 	tx, err := db.Begin(ctx)

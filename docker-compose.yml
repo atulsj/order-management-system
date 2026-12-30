@@ -13,6 +13,7 @@ services:
       - ./db/002_reservations.sql:/docker-entrypoint-initdb.d/002-reservations.sql:ro
       - ./db/003_orders.sql:/docker-entrypoint-initdb.d/003_orders.sql:ro
       - ./db/004_outbox.sql:/docker-entrypoint-initdb.d/004_outbox.sql:ro
+      - ./db/006_payments.sql:/docker-entrypoint-initdb.d/006_payments.sql:ro
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "oms"]
       interval: 3s
@@ -27,6 +28,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    restart: unless-stopped
 
   order:
     build:
@@ -35,12 +37,14 @@ services:
     environment:
       DATABASE_URL: postgres://oms:${POSTGRES_PASSWORD:?missing}@postgres:5432/oms
       INVENTORY_ADDR: inventory:9090      
-      RABBITMQ_URL: amqp://oms:${RABBITMQ_PASSWORD:?missing}@rabbitmq:5672/    
+      RABBITMQ_URL: amqp://oms:${RABBITMQ_PASSWORD:?missing}@rabbitmq:5672/
+      PAYMENT_ADDR: payment:9090    
     depends_on:
       postgres:
         condition: service_healthy
       inventory:
         condition: service_started
+    restart: unless-stopped
 
   rabbitmq:
     image: rabbitmq:4-management
@@ -73,6 +77,17 @@ services:
     depends_on:
       - inventory
       - order
+
+  payment:
+    build:
+      context: .
+      dockerfile: services/payment/Dockerfile
+    environment:
+      DATABASE_URL: postgres://oms:${POSTGRES_PASSWORD:?missing}@postgres:5432/oms
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   pgdata:
